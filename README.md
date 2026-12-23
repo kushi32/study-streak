@@ -25,6 +25,6 @@ python -m unittest discover tests
 
 ## Roadmap
 
-- [ ] Break timer after each session
+- [x] Break timer after each session (`--break-minutes`, 0 to skip)
 - [ ] Weekly summary chart
 - [ ] Desktop notification when the timer ends
