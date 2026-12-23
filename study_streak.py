@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Study Streak: a tiny pomodoro timer that logs sessions and tracks streaks."""
+import argparse
+import json
+import time
+from datetime import date, timedelta
+from pathlib import Path
+
+LOG_FILE = Path.home() / ".study_streak.json"
+
+
+def load_sessions(path=LOG_FILE):
+    if not Path(path).exists():
+        return []
+    return json.loads(Path(path).read_text())
+
+
+def save_session(session, path=LOG_FILE):
+    sessions = load_sessions(path)
+    sessions.append(session)
+    Path(path).write_text(json.dumps(sessions, indent=2))
+    return sessions
+
+
+def current_streak(sessions, today=None):
+    """Consecutive days with at least one session, ending today or yesterday."""
+    days = {s["date"] for s in sessions}
+    day = today or date.today()
+    if day.isoformat() not in days:
+        day -= timedelta(days=1)  # streak still alive if yesterday was logged
+    streak = 0
+    while day.isoformat() in days:
+        streak += 1
+        day -= timedelta(days=1)
+    return streak
+
+
+def run_timer(minutes, subject):
+    seconds = int(minutes * 60)
+    print(f"Studying {subject} for {minutes:g} min. Ctrl+C to stop early.")
+    try:
+        for remaining in range(seconds, 0, -1):
+            print(f"\r{remaining // 60:02d}:{remaining % 60:02d} left", end="", flush=True)
+            time.sleep(1)
+    except KeyboardInterrupt:
+        print("\nStopped early - session not logged.")
+        return False
+    print("\nDone! Take a break. 🎉")
+    return True
+
+
+def cmd_start(args):
+    if run_timer(args.minutes, args.subject):
+        sessions = save_session({
+            "date": date.today().isoformat(),
+            "subject": args.subject,
+            "minutes": args.minutes,
+        })
+        print(f"Logged. Current streak: {current_streak(sessions)} day(s).")
+
+
+def cmd_stats(_args):
+    sessions = load_sessions()
+    if not sessions:
+        print("No sessions yet. Run: python study_streak.py start --subject RB2203")
+        return
+    total = sum(s["minutes"] for s in sessions)
+    print(f"Sessions: {len(sessions)}  Total: {total:g} min  Streak: {current_streak(sessions)} day(s)")
+    by_subject = {}
+    for s in sessions:
+        by_subject[s["subject"]] = by_subject.get(s["subject"], 0) + s["minutes"]
+    for subject, mins in sorted(by_subject.items(), key=lambda kv: -kv[1]):
+        print(f"  {subject}: {mins:g} min")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Pomodoro timer with streak tracking")
+    sub = parser.add_subparsers(dest="command", required=True)
+    start = sub.add_parser("start", help="Start a focus session")
+    start.add_argument("--minutes", type=float, default=25)
+    start.add_argument("--subject", default="General")
+    start.set_defaults(func=cmd_start)
+    stats = sub.add_parser("stats", help="Show totals and streak")
+    stats.set_defaults(func=cmd_stats)
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()
