@@ -35,9 +35,9 @@ def current_streak(sessions, today=None):
     return streak
 
 
-def run_timer(minutes, subject):
+def run_timer(minutes, subject, label="Studying"):
     seconds = int(minutes * 60)
-    print(f"Studying {subject} for {minutes:g} min. Ctrl+C to stop early.")
+    print(f"{label} {subject} for {minutes:g} min. Ctrl+C to stop early.")
     try:
         for remaining in range(seconds, 0, -1):
             print(f"\r{remaining // 60:02d}:{remaining % 60:02d} left", end="", flush=True)
@@ -45,7 +45,7 @@ def run_timer(minutes, subject):
     except KeyboardInterrupt:
         print("\nStopped early - session not logged.")
         return False
-    print("\nDone! Take a break. 🎉")
+    print("\nDone! 🎉")
     return True
 
 
@@ -57,6 +57,8 @@ def cmd_start(args):
             "minutes": args.minutes,
         })
         print(f"Logged. Current streak: {current_streak(sessions)} day(s).")
+        if args.break_minutes > 0:
+            run_timer(args.break_minutes, "break", label="Taking a")
 
 
 def cmd_stats(_args):
@@ -79,6 +81,8 @@ def main():
     start = sub.add_parser("start", help="Start a focus session")
     start.add_argument("--minutes", type=float, default=25)
     start.add_argument("--subject", default="General")
+    start.add_argument("--break-minutes", type=float, default=5,
+                       help="Break length after the session (0 = no break)")
     start.set_defaults(func=cmd_start)
     stats = sub.add_parser("stats", help="Show totals and streak")
     stats.set_defaults(func=cmd_stats)
