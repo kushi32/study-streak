@@ -1,0 +1,2 @@
+# Optional: desktop notifications. The timer works without it.
+plyer
