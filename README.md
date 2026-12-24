@@ -27,4 +27,4 @@ python -m unittest discover tests
 
 - [x] Break timer after each session (`--break-minutes`, 0 to skip)
 - [x] Weekly summary chart (last 7 days in `stats`)
-- [ ] Desktop notification when the timer ends
+- [x] Desktop notification when the timer ends (optional: `pip install plyer`)

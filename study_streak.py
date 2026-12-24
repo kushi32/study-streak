@@ -64,6 +64,20 @@ def run_timer(minutes, subject, label="Studying"):
     return True
 
 
+def notify(title, message):
+    """Desktop notification if plyer is installed; silent no-op otherwise.
+
+    Imported here, not at the top, so a missing plyer can never crash
+    the timer or stats. Notifications are a bonus, never a requirement.
+    """
+    try:
+        from plyer import notification
+        notification.notify(title=title, message=message,
+                            app_name="Study Streak", timeout=10)
+    except Exception:
+        pass
+
+
 def cmd_start(args):
     if run_timer(args.minutes, args.subject):
         sessions = save_session({
@@ -71,9 +85,12 @@ def cmd_start(args):
             "subject": args.subject,
             "minutes": args.minutes,
         })
-        print(f"Logged. Current streak: {current_streak(sessions)} day(s).")
+        streak = current_streak(sessions)
+        print(f"Logged. Current streak: {streak} day(s).")
+        notify("🍅 Session complete", f"{args.subject} done. Streak: {streak} day(s).")
         if args.break_minutes > 0:
-            run_timer(args.break_minutes, "break", label="Taking a")
+            if run_timer(args.break_minutes, "break", label="Taking a"):
+                notify("Break over", "Back to it 💪")
 
 
 def cmd_stats(_args):
