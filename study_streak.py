@@ -35,6 +35,21 @@ def current_streak(sessions, today=None):
     return streak
 
 
+def weekly_summary(sessions, today=None):
+    """Minutes per day for the last 7 days, oldest first.
+
+    Pre-filling zeros keeps empty days visible; sessions older than
+    the window are ignored because their date is not in totals.
+    """
+    today = today or date.today()
+    days = [today - timedelta(days=i) for i in range(6, -1, -1)]
+    totals = {d.isoformat(): 0 for d in days}
+    for s in sessions:
+        if s["date"] in totals:
+            totals[s["date"]] += s["minutes"]
+    return [(d, totals[d.isoformat()]) for d in days]
+
+
 def run_timer(minutes, subject, label="Studying"):
     seconds = int(minutes * 60)
     print(f"{label} {subject} for {minutes:g} min. Ctrl+C to stop early.")
@@ -73,6 +88,10 @@ def cmd_stats(_args):
         by_subject[s["subject"]] = by_subject.get(s["subject"], 0) + s["minutes"]
     for subject, mins in sorted(by_subject.items(), key=lambda kv: -kv[1]):
         print(f"  {subject}: {mins:g} min")
+    print("Last 7 days:")
+    for day, mins in weekly_summary(sessions):
+        bar = "█" * int(mins // 10)
+        print(f"  {day:%a %d %b}  {bar} {mins:g} min")
 
 
 def main():

@@ -26,5 +26,5 @@ python -m unittest discover tests
 ## Roadmap
 
 - [x] Break timer after each session (`--break-minutes`, 0 to skip)
-- [ ] Weekly summary chart
+- [x] Weekly summary chart (last 7 days in `stats`)
 - [ ] Desktop notification when the timer ends
