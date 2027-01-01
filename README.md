@@ -43,3 +43,9 @@ python -m unittest discover tests
 - [x] desktop notification when the timer ends (optional: `pip install plyer`)
 
 </details>
+
+## what i learned
+
+- keeping session data in a plain json file (`~/.study_streak.json`) is enough for a small cli, no database needed
+- streak logic has a tricky edge case: studying yesterday but not yet today should keep the streak alive, not reset it
+- making the desktop notification optional (via `plyer`) keeps the timer working everywhere, even without the extra install
